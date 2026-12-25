@@ -1,0 +1,202 @@
+---
+import type { Testimonial } from '../data/projects';
+
+interface Props {
+  name: string;
+  quotes: Testimonial[];
+}
+
+const { name, quotes } = Astro.props;
+---
+
+<project-testimonials role="group" aria-label={`${name} testimonials`}>
+  {quotes.map(({ text, author, source }) => (
+    <figure>
+      <blockquote cite={source}>“{text}”</blockquote>
+      <figcaption><a href={source}>{author}</a></figcaption>
+    </figure>
+  ))}
+  <div class="controls" hidden>
+    <button type="button" aria-label={`Previous testimonial for ${name}`}>
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5"/></svg>
+    </button>
+    <span class="count" aria-hidden="true">1 / {quotes.length}</span>
+    <button type="button" aria-label={`Next testimonial for ${name}`}>
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+    </button>
+  </div>
+  <span class="status" role="status" aria-atomic="true"></span>
+</project-testimonials>
+
+<script>
+  class ProjectTestimonials extends HTMLElement {
+    connectedCallback() {
+      if (this.hasAttribute('data-ready')) return;
+
+      const slides = Array.from(this.querySelectorAll('figure'));
+      const controls = this.querySelector<HTMLElement>('.controls')!;
+      const [previous, next] = controls.querySelectorAll('button');
+      const count = controls.querySelector('.count')!;
+      const status = this.querySelector('.status')!;
+      const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      let index = 0;
+
+      function move(direction: number) {
+        const outgoing = slides[index];
+        index = (index + direction + slides.length) % slides.length;
+        const incoming = slides[index];
+        for (const slide of slides) {
+          slide.getAnimations().forEach(animation => animation.cancel());
+          slide.inert = slide !== incoming;
+        }
+        count.textContent = `${index + 1} / ${slides.length}`;
+        status.textContent = `${index + 1} of ${slides.length}. ${incoming.textContent}`;
+
+        if (!reducedMotion.matches) {
+          const timing = { duration: 220, easing: 'cubic-bezier(.2,.7,.3,1)' };
+          outgoing.animate({
+            opacity: [1, 0],
+            transform: ['translateX(0)', `translateX(${-6 * direction}px)`],
+          }, timing);
+          incoming.animate({
+            opacity: [0, 1],
+            transform: [`translateX(${6 * direction}px)`, 'translateX(0)'],
+          }, timing);
+        }
+      }
+
+      previous.addEventListener('click', () => move(-1));
+      next.addEventListener('click', () => move(1));
+      controls.addEventListener('keydown', event => {
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        move(event.key === 'ArrowRight' ? 1 : -1);
+      });
+
+      let start: Touch | undefined;
+      this.addEventListener('touchstart', event => {
+        start = event.touches.length === 1 ? event.touches[0] : undefined;
+      }, { passive: true });
+      this.addEventListener('touchcancel', () => { start = undefined; });
+      this.addEventListener('touchend', event => {
+        if (!start) return;
+        const dx = event.changedTouches[0].clientX - start.clientX;
+        const dy = event.changedTouches[0].clientY - start.clientY;
+        start = undefined;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.5) {
+          move(dx < 0 ? 1 : -1);
+        }
+      }, { passive: true });
+
+      slides.forEach((slide, i) => { slide.inert = i !== index; });
+      this.setAttribute('aria-roledescription', 'carousel');
+      this.setAttribute('data-ready', '');
+      controls.hidden = false;
+    }
+  }
+
+  customElements.define('project-testimonials', ProjectTestimonials);
+</script>
+
+<style>
+  project-testimonials {
+    display: grid;
+    margin-top: 1rem;
+    color: var(--testimonial);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    touch-action: pan-y pinch-zoom;
+  }
+
+  figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  /* Overlap the slides so the longest quote determines the height. */
+  [data-ready] figure, .controls {
+    grid-area: 1 / 1;
+  }
+
+  figure[inert] {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  blockquote {
+    margin: 0;
+    text-wrap: pretty;
+  }
+
+  figcaption {
+    display: flex;
+    align-items: center;
+    min-height: 2.5rem;
+    color: var(--secondary);
+    font-size: 0.875rem;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  [data-ready] figcaption {
+    padding-right: 7.75rem;
+  }
+
+  a { color: inherit; }
+
+  .controls:not([hidden]) {
+    display: flex;
+    place-self: end;
+    align-items: center;
+    z-index: 1;
+    margin-right: -0.625rem;
+    color: var(--secondary);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transition: color 160ms ease, transform 120ms ease-out;
+  }
+
+  button:focus-visible {
+    outline-offset: -3px;
+  }
+
+  svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    button:hover { color: var(--ink); }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    button:active { transform: scale(0.94); }
+  }
+
+  .status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+</style>

@@ -1,0 +1,58 @@
+---
+import type { Project } from '../data/projects';
+import Testimonials from './Testimonials.astro';
+
+interface Props {
+  project: Project;
+}
+
+const { name, icon, url, description, discussion, quotes } = Astro.props.project;
+---
+
+<article aria-labelledby={name}>
+  <h3 id={name}>
+    <a href={url}>
+      <img src={icon} alt="" width="36" height="36" />
+      {name}
+    </a>
+  </h3>
+  <p>{description}{discussion && <Fragment> <a href={discussion}>Reddit discussion</a></Fragment>}</p>
+  <Testimonials {name} {quotes} />
+</article>
+
+<style>
+  h3 {
+    display: flex;
+    margin: 0;
+    font-size: 1.1875rem;
+    font-weight: 550;
+    letter-spacing: -0.03em;
+  }
+
+  h3 a {
+    color: var(--heading);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration-color: transparent;
+  }
+
+  img {
+    border-radius: 22%;
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    img { transition: transform 180ms ease-out; }
+    a:hover img { transform: scale(1.04); }
+  }
+
+  p {
+    margin: 0.75rem 0 0;
+    font-size: 1rem;
+    line-height: 1.5;
+    color: var(--description);
+    text-wrap: pretty;
+  }
+
+  a { color: var(--ink); }
+</style>

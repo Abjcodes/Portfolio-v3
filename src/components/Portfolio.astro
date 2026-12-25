@@ -1,0 +1,140 @@
+---
+import Project from './Project.astro';
+import { projects } from '../data/projects';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Abijith — Swift/Product Engineer</title>
+    <meta
+      name="description"
+      content="I'm Abijith, a Swift/Product Engineer from Kerala, India. I build software and figure out how to get it into people's hands."
+    />
+  </head>
+  <body>
+    <main>
+      <h1>Hey I'm Abijith.</h1>
+      <p class="lead">
+        26, from Kerala, India. I build software and figure out how to get it into
+        people's hands.
+      </p>
+      <p>
+        Currently a Swift/Product Engineer at <a href="https://voicenotes.com/">Voicenotes</a> (2M+ users,
+        Product Hunt Golden Kitty Award winner) and <a href="https://buymeacoffee.com/">Buy Me a Coffee</a> (YC W19).
+      </p>
+      <p class="related">Building native apps for iOS, watchOS and macOS in Swift.</p>
+      <p>
+        Built <a href="https://www.lattix.app/">Lattix</a> and <a href="https://www.getmuffle.com/">Muffle</a>. <strong>700+</strong> device
+        licenses sold across <strong>50+ countries</strong> with a marketing budget of exactly <strong>$0</strong>.
+      </p>
+      <p class="related">
+        Got curious about Reddit as a distribution channel. Ended up
+        generating <strong>1.1M+ organic views</strong> from posts alone, without being banned.
+      </p>
+      <p>
+        Wildly curious about technology, human behaviour and what gets people's
+        attention on the internet.
+      </p>
+      <section aria-labelledby="projects">
+        <h2 id="projects">Projects</h2>
+        {projects.map(project => <Project project={project} />)}
+      </section>
+    </main>
+  </body>
+</html>
+
+<style>
+  :root {
+    color-scheme: light;
+    --paper: #fff;
+    --heading: #27272a;
+    --ink: #303033;
+    --body: #5c5c60;
+    --description: #606064;
+    --testimonial: #64646a;
+    --secondary: #6b6b70;
+    --text-size: 1.0625rem;
+  }
+
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--body);
+    font: 400 var(--text-size)/1.6 'Geist Variable', system-ui, sans-serif;
+    letter-spacing: -0.015em;
+  }
+
+  main {
+    width: min(30rem, 86%);
+    margin-inline: auto;
+    padding-block: clamp(3rem, 8vh, 6rem);
+  }
+
+  h1 {
+    margin: 0;
+    color: var(--heading);
+    font-size: 1.75rem;
+    line-height: 1.15;
+    letter-spacing: -0.05em;
+    font-weight: 550;
+  }
+
+  section {
+    display: grid;
+    gap: 3rem;
+    margin-top: 3.5rem;
+    border-top: 1px solid #e6e6e6;
+    padding-top: 2rem;
+  }
+
+  h2 {
+    margin: 0 0 -1.25rem;
+    color: var(--heading);
+    font-size: 1.25rem;
+    font-weight: 550;
+    line-height: 1.2;
+    letter-spacing: -0.035em;
+  }
+
+  p {
+    margin: 1.5rem 0 0;
+    text-wrap: pretty;
+  }
+
+  .lead {
+    margin-top: 0.75rem;
+    font-size: 1.1875rem;
+    line-height: 1.45;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+
+  .related {
+    margin-top: 0.625rem;
+  }
+
+  a, strong {
+    color: var(--ink);
+    font-weight: 550;
+  }
+
+  :global(main a) {
+    text-decoration: underline 1px #bdbdbd;
+    text-underline-offset: 0.2em;
+    transition: text-decoration-color 160ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    :global(main a:hover) {
+      text-decoration-color: currentColor;
+    }
+  }
+
+  :global(main :focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+  }
+</style>
