@@ -1,0 +1,187 @@
+<div id="voice-preview" hidden aria-hidden="true">
+  <div class="recording">
+    <div class="heading">
+      <span class="dot"></span>
+      Launch sync
+      <span class="wave">{Array.from({ length: 18 }, () => <i />)}</span>
+      <span class="timer">00:00</span>
+    </div>
+    <div class="transcript">
+      <div><b>Maya</b><span>Can we launch Friday?</span></div>
+      <div><b>Abijith</b><span>Yes. I’ll email our users.</span></div>
+    </div>
+  </div>
+  <div class="summary">
+    <div class="heading">
+      <svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor">
+        <path d="M8 3Q8.6 10 16 11Q8.6 12 8 19Q7 12 0 11Q7 10 8 3M16 0Q16.5 3.5 20 4Q16.5 4.5 16 8Q15.5 3.5 12 4Q15.5 3.5 16 0" />
+      </svg>
+      Meeting summary
+    </div>
+    <div class="decision">Launch confirmed for Friday.</div>
+    <div class="action">Abijith to send the launch email.</div>
+  </div>
+</div>
+
+<script>
+  const badge = document.querySelector<HTMLAnchorElement>('header .brand.voicenotes')!;
+  const preview = document.querySelector<HTMLElement>('#voice-preview')!;
+  const timer = preview.querySelector('.timer')!;
+  const bars = preview.querySelectorAll<HTMLElement>('.wave i');
+  const lines = Array.from(preview.querySelectorAll('.transcript span'), (el, index) => ({
+    el, text: el.textContent!, start: index === 0 ? 760 : 2130,
+  }));
+  const enabled = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  let frame = 0;
+
+  function dismiss() {
+    cancelAnimationFrame(frame);
+    preview.hidden = true;
+  }
+
+  function play(event: PointerEvent) {
+    if (!enabled.matches || event.pointerType === 'touch') return;
+
+    const rect = badge.getBoundingClientRect();
+    const center = rect.left + rect.width / 2;
+    const viewport = document.documentElement;
+    preview.hidden = false;
+    const left = Math.max(8, Math.min(center - preview.offsetWidth / 2, viewport.clientWidth - preview.offsetWidth - 8));
+    const clearance = 103 + 12 + 8; // Expanded bubble, anchor gap and viewport margin.
+    const below = rect.top < clearance;
+    if (below && viewport.clientHeight - rect.bottom < clearance) return dismiss();
+    preview.classList.toggle('below', below);
+    preview.style.left = left + 'px';
+    preview.style.setProperty('--tip', center - left + 'px');
+    preview.style.top = below ? rect.bottom + 12 + 'px' : 'auto';
+    preview.style.bottom = below ? 'auto' : viewport.clientHeight - rect.top + 12 + 'px';
+
+    // Only the simulated recording needs frame updates. CSS handles the summary and fade.
+    const start = performance.now();
+    function record(now: number) {
+      const elapsed = now - start;
+      const clock = '00:0' + Math.min(3, Math.floor(elapsed / 1000));
+      if (timer.textContent !== clock) timer.textContent = clock;
+
+      bars.forEach((bar, i) => {
+        const envelope = Math.sin(Math.PI * (i + 1) / (bars.length + 1));
+        const amplitude = 0.47 + 0.29 * Math.sin(elapsed * 0.014 - i * 0.59) + 0.15 * Math.sin(i * 4 + elapsed * 0.023);
+        bar.style.transform = 'scaleY(' + (0.14 + envelope * amplitude) + ')';
+      });
+      for (const line of lines) {
+        const progress = Math.min(1, Math.max(0, (elapsed - line.start) / 970));
+        const text = line.text.slice(0, Math.floor(progress * line.text.length));
+        const cursor = progress > 0 && progress < 1 ? '▏' : '';
+        if (line.el.textContent !== text + cursor) line.el.textContent = text + cursor;
+      }
+      if (elapsed < 3200) frame = requestAnimationFrame(record);
+    }
+    record(start);
+  }
+
+  badge.addEventListener('pointerenter', play);
+  badge.addEventListener('pointerleave', dismiss);
+  preview.addEventListener('animationend', event => {
+    if (event.target === preview) dismiss();
+  });
+  enabled.addEventListener('change', dismiss);
+  window.addEventListener('scroll', dismiss, { passive: true });
+  window.addEventListener('resize', dismiss);
+  window.addEventListener('pagehide', dismiss);
+</script>
+
+<style>
+  #voice-preview {
+    position: fixed;
+    z-index: 2;
+    pointer-events: none;
+    box-sizing: border-box;
+    width: min(258px, 100% - 16px);
+    padding: 0 13px;
+    background: #050505;
+    color: white;
+    border: 1px solid #ffffff24;
+    border-radius: 18px;
+    box-shadow: 0 6px 18px #0002, 0 2px 4px #0001;
+    font-size: 13px;
+    letter-spacing: -0.01em;
+    line-height: 22px;
+    white-space: nowrap;
+    transform-origin: var(--tip) bottom;
+    animation: preview 7180ms ease-out forwards;
+  }
+
+  #voice-preview::after {
+    content: "";
+    position: absolute;
+    left: var(--tip);
+    bottom: -5px;
+    width: 10px;
+    height: 10px;
+    border-right: 1px solid #ffffff24;
+    border-bottom: 1px solid #ffffff24;
+    transform: translateX(-50%) rotate(45deg);
+    background: inherit;
+    border-radius: 0 0 3px;
+  }
+
+  #voice-preview.below { transform-origin: var(--tip) top; }
+  #voice-preview.below::after { top: -5px; transform: translateX(-50%) rotate(225deg); }
+
+  .recording { animation: leave 200ms 4350ms forwards; }
+  .heading {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    height: 38px;
+    font-weight: 550;
+  }
+
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #ff3939;
+    animation: pulse 800ms ease-in-out 4;
+  }
+
+  .wave { display: flex; flex: 1; gap: 2px; justify-content: center; }
+  .wave i { width: 2px; height: 16px; background: white; border-radius: 2px; }
+  .timer { font-size: 11px; font-variant-numeric: tabular-nums; color: #d2d2d2; }
+
+  .transcript {
+    overflow: hidden;
+    height: 63px;
+    animation: expand 300ms 575ms ease-out backwards;
+  }
+
+  .transcript > div { display: grid; grid-template-columns: 48px 1fr; animation: reveal 130ms 760ms backwards; }
+  .transcript > div + div { animation-delay: 2130ms; }
+  .transcript b { color: #b9b9b9; font-size: 12px; font-weight: 500; }
+  .transcript span { font-weight: 450; }
+  .transcript > div:first-child, .decision { border-top: 1px solid #ffffff28; padding-top: 6px; }
+
+  .summary { position: absolute; inset: 0 13px; animation: summary 300ms 4530ms ease-out backwards; }
+  .summary .heading { font-weight: 600; gap: 7px; }
+  .decision { animation: reveal 220ms 4630ms backwards; }
+  .action {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: #e0e0e0;
+    font-size: 12px;
+    animation: reveal 230ms 4850ms backwards;
+  }
+  .action::before { content: ""; width: 11px; height: 11px; border: 1px solid; border-radius: 3px; }
+
+  @keyframes preview {
+    0% { opacity: 0; transform: scale(.87); }
+    2.8%, 97% { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(.955); }
+  }
+  @keyframes pulse { 50% { box-shadow: 0 0 0 4px #ff34342b; } }
+  @keyframes expand { from { height: 0; } }
+  @keyframes reveal { from { opacity: 0; } }
+  @keyframes leave { to { opacity: 0; transform: translateY(-5px); } }
+  @keyframes summary { from { opacity: 0; transform: translateY(7px); } }
+</style>

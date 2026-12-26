@@ -1,5 +1,7 @@
 ---
 import Project from './Project.astro';
+import CoffeeBurst from './CoffeeBurst.astro';
+import VoicenotesPreview from './VoicenotesPreview.astro';
 import { projects } from '../data/projects';
 ---
 
@@ -16,33 +18,46 @@ import { projects } from '../data/projects';
   </head>
   <body>
     <main>
-      <h1>Hey I'm Abijith.</h1>
-      <p class="lead">
-        26, from Kerala, India. I build software and figure out how to get it into
-        people's hands.
-      </p>
-      <p>
-        Currently a Swift/Product Engineer at <a href="https://voicenotes.com/">Voicenotes</a> (2M+ users,
-        Product Hunt Golden Kitty Award winner) and <a href="https://buymeacoffee.com/">Buy Me a Coffee</a> (YC W19).
-      </p>
-      <p class="related">Building native apps for iOS, watchOS and macOS in Swift.</p>
-      <p>
-        Built <a href="https://www.lattix.app/">Lattix</a> and <a href="https://www.getmuffle.com/">Muffle</a>. <strong>700+</strong> device
-        licenses sold across <strong>50+ countries</strong> with a marketing budget of exactly <strong>$0</strong>.
-      </p>
-      <p class="related">
-        Got curious about Reddit as a distribution channel. Ended up
-        generating <strong>1.1M+ organic views</strong> from posts alone, without being banned.
-      </p>
-      <p>
-        Wildly curious about technology, human behaviour and what gets people's
-        attention on the internet.
-      </p>
+      <header>
+        <h1>Hey I'm Abijith.</h1>
+        <p class="lead">
+          26, from Kerala, India. I build software and figure out how to get it into
+          people's hands.
+        </p>
+        <p>
+          Currently a Swift/Product Engineer at <a class="brand voicenotes" href="https://voicenotes.com/">
+            <img src="/intro/voicenotes.png" alt="" width="20" height="20" />Voicenotes
+          </a> (2M+&nbsp;users, Product&nbsp;Hunt Golden Kitty Award&nbsp;winner) and <a class="brand coffee" href="https://buymeacoffee.com/">
+            <img src="/intro/coffee.png" alt="" width="20" height="20" />Buy Me a Coffee
+          </a> (YC&nbsp;W19).
+        </p>
+        <p class="related">Building native apps for iOS, watchOS and macOS in Swift.</p>
+        <p>
+          Built <a class="brand lattix" href="https://www.lattix.app/">
+            <img src="/projects/lattix.svg" alt="" width="20" height="20" />Lattix
+          </a> and <a class="brand muffle" href="https://www.getmuffle.com/">
+            <img src="/projects/muffle.png" alt="" width="20" height="20" />Muffle
+          </a>. <strong>700+</strong> device
+          licenses sold across <strong>50+ countries</strong> with a marketing budget of exactly <strong>$0</strong>.
+        </p>
+        <p class="related">
+          Got curious about <a class="brand reddit" href="https://www.reddit.com/">
+            <img src="/intro/reddit.png" alt="" width="20" height="20" />Reddit
+          </a> as a distribution channel. Ended up
+          generating <strong>1.1M+ organic views</strong> from posts alone, without being banned.
+        </p>
+        <p>
+          Wildly curious about technology, human behaviour and what gets people's
+          attention on the internet.
+        </p>
+      </header>
       <section aria-labelledby="projects">
         <h2 id="projects">Projects</h2>
         {projects.map(project => <Project project={project} />)}
       </section>
     </main>
+    <CoffeeBurst />
+    <VoicenotesPreview />
   </body>
 </html>
 
@@ -127,7 +142,79 @@ import { projects } from '../data/projects';
     transition: text-decoration-color 160ms ease;
   }
 
+  .brand {
+    --active-tint: color-mix(in srgb, var(--tint), var(--accent) 20%);
+    background-color: var(--tint);
+    display: inline-block;
+    padding: 0.12em 0.6em 0.12em 0.24em;
+    border-radius: 999px;
+    line-height: 1.2;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: none;
+  }
+
+  .brand img {
+    width: 1.18em;
+    height: 1.18em;
+    margin-inline-end: 0.3em;
+    vertical-align: -0.23em;
+    border-radius: 25%;
+    transform: rotate(var(--tilt));
+  }
+
+  .voicenotes {
+    --tilt: -10deg;
+    --tint: #e1f1ed;
+    --accent: #21a48a;
+  }
+
+  .coffee {
+    --tilt: 10deg;
+    --tint: #fff5be;
+    --accent: #ffcc00;
+  }
+
+  .lattix {
+    --tilt: -10deg;
+    --tint: #e7e7ff;
+    --accent: #7673fd;
+  }
+
+  .muffle {
+    --tilt: 10deg;
+    --tint: #f9e5f5;
+    --accent: #ee62ca;
+  }
+
+  .reddit {
+    --tilt: -10deg;
+    --tint: #ffe8df;
+    --accent: #ff6530;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .brand {
+      transition: background-color 180ms ease-out;
+    }
+
+    .brand img {
+      transform: rotate(var(--active-angle, var(--tilt)));
+      transition: transform 180ms cubic-bezier(0.2, 0.8, 0.25, 1);
+    }
+  }
+
+  .brand:focus-visible {
+    --active-angle: 0deg;
+    background-color: var(--active-tint);
+  }
+
   @media (hover: hover) and (pointer: fine) {
+    .brand:hover {
+      --active-angle: 0deg;
+      background-color: var(--active-tint);
+    }
+
     :global(main a:hover) {
       text-decoration-color: currentColor;
     }
