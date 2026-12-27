@@ -1,6 +1,8 @@
 ---
 import Project from './Project.astro';
 import CoffeeBurst from './CoffeeBurst.astro';
+import LattixPreview from './LattixPreview.astro';
+import RedditBurst from './RedditBurst.astro';
 import VoicenotesPreview from './VoicenotesPreview.astro';
 import { projects } from '../data/projects';
 ---
@@ -42,7 +44,7 @@ import { projects } from '../data/projects';
         </p>
         <p class="related">
           Got curious about <a class="brand reddit" href="https://www.reddit.com/">
-            <img src="/intro/reddit.png" alt="" width="20" height="20" />Reddit
+            <img src="/intro/reddit.png" alt="" width="20" height="20" />Reddit<RedditBurst />
           </a> as a distribution channel. Ended up
           generating <strong>1.1M+ organic views</strong> from posts alone, without being banned.
         </p>
@@ -58,8 +60,31 @@ import { projects } from '../data/projects';
     </main>
     <CoffeeBurst />
     <VoicenotesPreview />
+    <LattixPreview />
+    <div id="muffle-backdrop" aria-hidden="true"></div>
   </body>
 </html>
+
+<script>
+  const muffle = document.querySelector<HTMLAnchorElement>('header .brand.muffle')!;
+  const backdrop = document.querySelector('#muffle-backdrop')!;
+  const enabled = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+
+  function clearBlur() {
+    backdrop.classList.remove('active');
+  }
+
+  muffle.addEventListener('pointerenter', event => {
+    if (enabled.matches && event.pointerType !== 'touch') backdrop.classList.add('active');
+  });
+  muffle.addEventListener('pointerleave', clearBlur);
+  muffle.addEventListener('pointercancel', clearBlur);
+  enabled.addEventListener('change', clearBlur);
+  window.addEventListener('scroll', clearBlur, { passive: true });
+  window.addEventListener('keydown', clearBlur);
+  window.addEventListener('blur', clearBlur);
+  window.addEventListener('pagehide', clearBlur);
+</script>
 
 <style>
   :root {
@@ -185,9 +210,27 @@ import { projects } from '../data/projects';
     --tilt: 10deg;
     --tint: #f9e5f5;
     --accent: #ee62ca;
+    position: relative;
+    z-index: 4;
+  }
+
+  /* Keep the intro link above the blur, and the other badge effects below it. */
+  #muffle-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    transition: backdrop-filter 155ms ease-out;
+  }
+
+  #muffle-backdrop.active {
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+    transition-duration: 210ms;
   }
 
   .reddit {
+    position: relative;
     --tilt: -10deg;
     --tint: #ffe8df;
     --accent: #ff6530;
@@ -218,6 +261,15 @@ import { projects } from '../data/projects';
     :global(main a:hover) {
       text-decoration-color: currentColor;
     }
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .reddit:hover img { animation: upvote 330ms ease-in-out; }
+  }
+
+  @keyframes upvote {
+    17% { translate: 0 1px; scale: .9; }
+    52% { translate: 0 -2px; scale: 1.08; }
   }
 
   :global(main :focus-visible) {

@@ -1,0 +1,219 @@
+---
+const workspaces = [
+  ['notes', 'finder', 'safari'],
+  ['terminal', 'xcode'],
+  ['mail', 'reminders', 'messages'],
+];
+---
+
+<div id="lattix-preview" hidden aria-hidden="true">
+  <div class="track">
+    {workspaces.map(apps => (
+      <div class="workspace">
+        {apps.map(app => (
+          <div class:list={['tile', app]}>
+            <img src={'/intro/' + app + '.png'} width="32" height="32" alt="" />
+          </div>
+        ))}
+      </div>
+    ))}
+  </div>
+</div>
+
+<script>
+  const badge = document.querySelector<HTMLAnchorElement>('header .brand.lattix')!;
+  const preview = document.querySelector<HTMLElement>('#lattix-preview')!;
+  const hover = matchMedia('(hover: hover) and (pointer: fine)');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const track = preview.querySelector<HTMLElement>('.track')!;
+  const spaces = track.querySelectorAll('.workspace');
+  let pending: number[] = [];
+
+  function showWorkspace(index: number) {
+    track.style.transform = 'translateX(' + (-100 * index) + '%)';
+    spaces[index].classList.add('arranged');
+  }
+
+  function cancelSequence() {
+    pending.forEach(id => window.clearTimeout(id));
+    pending = [];
+  }
+
+  function dismiss() {
+    cancelSequence();
+    preview.hidden = true;
+    preview.classList.remove('open');
+    track.style.transform = '';
+    spaces.forEach(space => space.classList.remove('arranged'));
+  }
+
+  badge.addEventListener('pointerenter', event => {
+    if (!hover.matches || event.pointerType === 'touch') return;
+    dismiss();
+    // Flush the hidden state even when re-entering during the exit fade.
+    void preview.offsetWidth;
+
+    const rect = badge.getBoundingClientRect();
+    const center = rect.left + rect.width / 2;
+    const { clientWidth, clientHeight } = document.documentElement;
+    const margin = 8;
+    const gap = 12;
+    preview.hidden = false;
+    const width = preview.offsetWidth;
+    const height = preview.offsetHeight;
+    const below = rect.top < height + gap + margin;
+    const top = below ? rect.bottom + gap : rect.top - gap - height;
+    if (width + 2 * margin > clientWidth || top + height + margin > clientHeight) return dismiss();
+
+    const left = Math.max(margin, Math.min(center - width / 2, clientWidth - width - margin));
+    preview.style.left = left + 'px';
+    preview.style.top = top + 'px';
+    preview.style.transformOrigin = (center - left) + 'px ' + (below ? 'top' : 'bottom');
+    preview.classList.add('open');
+    showWorkspace(0);
+    if (!reducedMotion.matches) {
+      pending = [
+        window.setTimeout(() => showWorkspace(1), 1300),
+        window.setTimeout(() => showWorkspace(2), 3050),
+      ];
+    }
+  });
+
+  badge.addEventListener('pointerleave', () => {
+    if (preview.hidden) return;
+    cancelSequence();
+    preview.classList.remove('open');
+    pending.push(window.setTimeout(dismiss, 150));
+  });
+  badge.addEventListener('pointercancel', dismiss);
+  document.querySelector('header .brand.muffle')!.addEventListener('pointerenter', dismiss);
+  hover.addEventListener('change', dismiss);
+  reducedMotion.addEventListener('change', dismiss);
+  window.addEventListener('scroll', dismiss, { passive: true });
+  window.addEventListener('resize', dismiss);
+  window.addEventListener('keydown', dismiss);
+  window.addEventListener('blur', dismiss);
+  window.addEventListener('pagehide', dismiss);
+</script>
+
+<style>
+  #lattix-preview {
+    position: fixed;
+    z-index: 2;
+    pointer-events: none;
+    width: 194px;
+    height: 120px;
+    overflow: hidden;
+    border-radius: 16px;
+    background: #eeeef0;
+    box-shadow: 0 0 0 1px #13132014, 0 14px 32px -8px #24244535, 0 4px 10px -4px #0002,
+      inset 0 1px 1px #fffffffc;
+    opacity: 0;
+    transform: translateY(6px) scale(.95);
+    transition: opacity 110ms ease-out, transform 135ms cubic-bezier(.23, 1, .32, 1);
+  }
+
+  #lattix-preview.open {
+    opacity: 1;
+    transform: none;
+    transition-duration: 150ms, 190ms;
+  }
+
+  .track {
+    display: flex;
+    height: 100%;
+    transition: transform 420ms cubic-bezier(.32, .72, 0, 1);
+  }
+
+  .workspace {
+    position: relative;
+    flex: 0 0 100%;
+    --delay: 210ms;
+  }
+
+  .workspace:first-child { --delay: 320ms; }
+
+  .tile {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    isolation: isolate;
+    transform: var(--offset);
+  }
+
+  /* Resize the tile surface independently so the app icon stays sharp. */
+  .tile::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 0 0 .6px #1313201c, 0 1px 2px #11121b15, 0 3px 6px -4px #0002;
+    transform: var(--size);
+  }
+
+  .safari {
+    inset: 6px 86px 6px 6px;
+    --offset: translate(13px, 5px) rotate(-4deg);
+    --size: scale(.91, .7);
+  }
+
+  .notes {
+    inset: 6px 6px 63px 114px;
+    --offset: translate(-21px, 8px) rotate(6deg);
+    --size: scale(1.08);
+    --stagger: 28ms;
+  }
+
+  .finder {
+    inset: 63px 6px 6px 114px;
+    --offset: translate(-13px, -4px) rotate(5deg);
+    --size: scale(1.13, 1.1);
+    --stagger: 52ms;
+  }
+
+  .xcode {
+    inset: 6px 78px 6px 6px;
+    --offset: translate(10px, 5px) rotate(-4deg);
+    --size: scale(.84, .7);
+  }
+
+  .terminal {
+    inset: 6px 6px 6px 122px;
+    --offset: translate(-24px, -15px) rotate(6deg);
+    --size: scale(1.18, .54);
+    --stagger: 28ms;
+  }
+
+  .mail {
+    inset: 6px 6px 60px;
+    --offset: translate(0, -1px) rotate(-3deg);
+    --size: scale(.62, .92);
+  }
+
+  .messages {
+    inset: 66px 100px 6px 6px;
+    --offset: translate(17px, -13px) rotate(-5deg);
+    --size: scale(.94, 1.12);
+    --stagger: 28ms;
+  }
+
+  .reminders {
+    inset: 66px 6px 6px 100px;
+    --offset: translate(-13px, -12px) rotate(5deg);
+    --size: scale(.92, 1.14);
+    --stagger: 52ms;
+  }
+
+  .arranged .tile, .arranged .tile::before {
+    transform: none;
+    transition: transform 430ms cubic-bezier(.32, .72, 0, 1) calc(var(--delay) + var(--stagger, 0ms));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #lattix-preview, #lattix-preview div, #lattix-preview div::before {
+      transition: none !important;
+    }
+  }
+</style>

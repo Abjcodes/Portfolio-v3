@@ -1,0 +1,67 @@
+---
+// Horizontal launch and landing offsets, rise, size (px), and delay (ms).
+const arrows = [
+  [0, -5, 93, 21, 0],
+  [-21, -49, 68, 16, 65],
+  [20, 43, 78, 18, 92],
+  [-12, -26, 49, 13, 170],
+  [28, 69, 43, 13, 201],
+  [-27, -72, 39, 12, 248],
+  [9, 16, 62, 16, 290],
+];
+---
+
+<span aria-hidden="true">
+  {arrows.map(([start, end, rise, size, delay]) => (
+    <svg viewBox="0 0 24 24" width={size} height={size} style={{
+      '--start': start + 'px',
+      '--end': end + 'px',
+      '--rise': (rise - 9) + 'px',
+      '--tilt': end * .26 + 'deg',
+      animationDuration: Math.round(880 * (.76 + rise / 400)) + 'ms',
+      animationDelay: delay + 'ms',
+    }}>
+      <path d="M10.9 2.1a1.5 1.5 0 0 1 2.2 0l9.5 10.1c.84.89.21 2.35-1.02 2.35H17v6.05a1.4 1.4 0 0 1-1.4 1.4H8.4A1.4 1.4 0 0 1 7 20.6v-6.05H2.42c-1.23 0-1.86-1.46-1.02-2.35Z" />
+    </svg>
+  ))}
+</span>
+
+<style>
+  span {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    /* The burst ends on exit, before Muffle can activate its blur. */
+    z-index: 5;
+  }
+
+  svg {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;
+    translate: -50% 0;
+    fill: #ff4500;
+    stroke: var(--paper);
+    stroke-width: 1.5;
+    paint-order: stroke fill;
+    overflow: visible;
+    opacity: 0;
+  }
+
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    :global(.reddit:hover) svg {
+      animation-name: rise, fade;
+      animation-timing-function: cubic-bezier(.22, .62, .38, 1), linear;
+    }
+  }
+
+  @keyframes rise {
+    from { transform: translate(var(--start), 6px) scale(.8); }
+    to { transform: translate(var(--end), calc(6px - var(--rise))) rotate(var(--tilt)); }
+  }
+
+  @keyframes fade {
+    0%, 100% { opacity: 0; }
+    15%, 65% { opacity: 1; }
+  }
+</style>
